@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photo River</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #09090b;
+            overflow: hidden;
+        }
+
+        .river {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            padding: 0 14px;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .column {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .track {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            will-change: transform;
+        }
+
+        /* Нечётные колонки плывут вверх, чётные — вниз */
+        .column:nth-child(odd) .track {
+            animation: scrollUp var(--duration, 40s) linear infinite;
+        }
+
+        .column:nth-child(even) .track {
+            animation: scrollDown var(--duration, 40s) linear infinite;
+        }
+
+        /* При наведении или удержании пальцем колонка останавливается, чтобы рассмотреть фото */
+        .column:hover .track,
+        .column:active .track {
+            animation-play-state: paused;
+        }
+
+        .track img {
+            width: 100%;
+            display: block;
+            border-radius: 14px;
+            object-fit: cover;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        @keyframes scrollUp {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+
+            100% {
+                transform: translate3d(0, -50%, 0);
+            }
+        }
+
+        @keyframes scrollDown {
+            0% {
+                transform: translate3d(0, -50%, 0);
+            }
+
+            100% {
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        /* На планшетах — 3 колонки */
+        @media (max-width: 900px) {
+            .river {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                padding: 0 10px;
+            }
+        }
+
+        /* На телефоне — 2 крупные колонки, чтобы всё было хорошо видно */
+        @media (max-width: 600px) {
+            .river {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 0 8px;
+            }
+
+            .track {
+                gap: 8px;
+            }
+
+                .track img {
+                    border-radius: 10px;
+                }
+        }
+    </style>
+</head>
+<body>
+    <div class="river" id="river"></div>
+
+    <script>
+        const river = document.getElementById("river");
+        let cachedPhotos = [];
+
+        function getColumnCount() {
+        if (window.innerWidth <= 600) return 2;
+        if (window.innerWidth <= 900) return 3;
+        return 4;
+        }
+
+        function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+        }
+
+        function buildRiver(urls) {
+        river.innerHTML = "";
+        if (!urls.length) return;
+
+        let pool = [...urls];
+        while (pool.length < 10) {
+        pool = pool.concat(urls);
+        }
+
+        const cols = getColumnCount();
+        // На телефоне делаем поток чуть спокойнее, чтобы успевать разглядеть
+        const baseSpeed = cols === 2 ? 48 : 36;
+
+        for (let c = 0; c < cols; c++) {
+        const column = document.createElement("div");
+        column.className = "column";
+
+        const track = document.createElement("div");
+        track.className = "track";
+        track.style.setProperty("--duration", `${baseSpeed + c * 6}s`);
+
+        const columnPhotos = shuffle(pool);
+        const loopList = [...columnPhotos, ...columnPhotos];
+
+        loopList.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        track.appendChild(img);
+        });
+
+        column.appendChild(track);
+        river.appendChild(column);
+        }
+        }
+
+        async function init() {
+        const res = await fetch("/photos.json");
+        cachedPhotos = await res.json();
+        buildRiver(cachedPhotos);
+
+        let lastCols = getColumnCount();
+        window.addEventListener("resize", () => {
+        const currentCols = getColumnCount();
+        if (currentCols !== lastCols) {
+        lastCols = currentCols;
+        buildRiver(cachedPhotos);
+        }
+        });
+        }
+
+        init();
+    </script>
+</body>
+</html>
