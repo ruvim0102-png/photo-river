@@ -40,7 +40,7 @@
             will-change: transform;
         }
 
-        /* Нечётные колонки плывут вверх, чётные — вниз */
+        /* РќРµС‡С‘С‚РЅС‹Рµ РєРѕР»РѕРЅРєРё РїР»С‹РІСѓС‚ РІРІРµСЂС…, С‡С‘С‚РЅС‹Рµ вЂ” РІРЅРёР· */
         .column:nth-child(odd) .track {
             animation: scrollUp var(--duration, 40s) linear infinite;
         }
@@ -49,7 +49,7 @@
             animation: scrollDown var(--duration, 40s) linear infinite;
         }
 
-        /* При наведении или удержании пальцем колонка останавливается, чтобы рассмотреть фото */
+        /* РџСЂРё РЅР°РІРµРґРµРЅРёРё РёР»Рё СѓРґРµСЂР¶Р°РЅРёРё РїР°Р»СЊС†РµРј РєРѕР»РѕРЅРєР° РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚СЃСЏ, С‡С‚РѕР±С‹ СЂР°СЃСЃРјРѕС‚СЂРµС‚СЊ С„РѕС‚Рѕ */
         .column:hover .track,
         .column:active .track {
             animation-play-state: paused;
@@ -84,7 +84,7 @@
             }
         }
 
-        /* На планшетах — 3 колонки */
+        /* РќР° РїР»Р°РЅС€РµС‚Р°С… вЂ” 3 РєРѕР»РѕРЅРєРё */
         @media (max-width: 900px) {
             .river {
                 grid-template-columns: repeat(3, 1fr);
@@ -93,7 +93,7 @@
             }
         }
 
-        /* На телефоне — 2 крупные колонки, чтобы всё было хорошо видно */
+        /* РќР° С‚РµР»РµС„РѕРЅРµ вЂ” 2 РєСЂСѓРїРЅС‹Рµ РєРѕР»РѕРЅРєРё, С‡С‚РѕР±С‹ РІСЃС‘ Р±С‹Р»Рѕ С…РѕСЂРѕС€Рѕ РІРёРґРЅРѕ */
         @media (max-width: 600px) {
             .river {
                 grid-template-columns: repeat(2, 1fr);
@@ -105,9 +105,9 @@
                 gap: 8px;
             }
 
-                .track img {
-                    border-radius: 10px;
-                }
+            .track img {
+                border-radius: 10px;
+            }
         }
     </style>
 </head>
@@ -119,69 +119,69 @@
         let cachedPhotos = [];
 
         function getColumnCount() {
-        if (window.innerWidth <= 600) return 2;
-        if (window.innerWidth <= 900) return 3;
-        return 4;
+            if (window.innerWidth <= 600) return 2;
+            if (window.innerWidth <= 900) return 3;
+            return 4;
         }
 
         function shuffle(arr) {
-        const copy = [...arr];
-        for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
         }
 
         function buildRiver(urls) {
-        river.innerHTML = "";
-        if (!urls.length) return;
+            river.innerHTML = "";
+            if (!urls.length) return;
 
-        let pool = [...urls];
-        while (pool.length < 10) {
-        pool = pool.concat(urls);
-        }
+            let pool = [...urls];
+            while (pool.length < 10) {
+                pool = pool.concat(urls);
+            }
 
-        const cols = getColumnCount();
-        // На телефоне делаем поток чуть спокойнее, чтобы успевать разглядеть
-        const baseSpeed = cols === 2 ? 48 : 36;
+            const cols = getColumnCount();
+            // РќР° С‚РµР»РµС„РѕРЅРµ РґРµР»Р°РµРј РїРѕС‚РѕРє С‡СѓС‚СЊ СЃРїРѕРєРѕР№РЅРµРµ, С‡С‚РѕР±С‹ СѓСЃРїРµРІР°С‚СЊ СЂР°Р·РіР»СЏРґРµС‚СЊ
+            const baseSpeed = cols === 2 ? 48 : 36;
 
-        for (let c = 0; c < cols; c++) {
-        const column = document.createElement("div");
-        column.className = "column";
+            for (let c = 0; c < cols; c++) {
+                const column = document.createElement("div");
+                column.className = "column";
 
-        const track = document.createElement("div");
-        track.className = "track";
-        track.style.setProperty("--duration", `${baseSpeed + c * 6}s`);
+                const track = document.createElement("div");
+                track.className = "track";
+                track.style.setProperty("--duration", `${baseSpeed + c * 6}s`);
 
-        const columnPhotos = shuffle(pool);
-        const loopList = [...columnPhotos, ...columnPhotos];
+                const columnPhotos = shuffle(pool);
+                const loopList = [...columnPhotos, ...columnPhotos];
 
-        loopList.forEach((src) => {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = "";
-        track.appendChild(img);
-        });
+                loopList.forEach((src) => {
+                    const img = document.createElement("img");
+                    img.src = src;
+                    img.alt = "";
+                    track.appendChild(img);
+                });
 
-        column.appendChild(track);
-        river.appendChild(column);
-        }
+                column.appendChild(track);
+                river.appendChild(column);
+            }
         }
 
         async function init() {
-        const res = await fetch("/photos.json");
-        cachedPhotos = await res.json();
-        buildRiver(cachedPhotos);
+            const res = await fetch("./photos.json");
+            cachedPhotos = await res.json();
+            buildRiver(cachedPhotos);
 
-        let lastCols = getColumnCount();
-        window.addEventListener("resize", () => {
-        const currentCols = getColumnCount();
-        if (currentCols !== lastCols) {
-        lastCols = currentCols;
-        buildRiver(cachedPhotos);
-        }
-        });
+            let lastCols = getColumnCount();
+            window.addEventListener("resize", () => {
+                const currentCols = getColumnCount();
+                if (currentCols !== lastCols) {
+                    lastCols = currentCols;
+                    buildRiver(cachedPhotos);
+                }
+            });
         }
 
         init();
